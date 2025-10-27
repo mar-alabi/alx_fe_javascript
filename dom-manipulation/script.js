@@ -57,16 +57,30 @@ window.addEventListener("DOMContentLoaded", function () {
       };
       quotesArray.push(newQuote);
     }
-    if (!categoriesArray.includes(`${newQuoteCategory.value}`)) {
+    if (!categoriesArray.includes(newQuoteCategory.value)) {
       categoriesArray.push(`${newQuoteCategory.value}`);
-      categoryPicker.innerHTML += `
-    <input type="radio" id="${newQuoteCategory.value}" name="category" value="${newQuoteCategory.value}" />
-      <label for="${newQuoteCategory.value}">${newQuoteCategory.value}</label> <br />
-    `;
+
+      // create radio input
+      const newRadio = document.createElement("input");
+      newRadio.type = "radio";
+      newRadio.id = `${newQuoteCategory.value}`;
+      newRadio.name = "category";
+      newRadio.value = `${newQuoteCategory.value}`;
+
+      // create label
+      const newLabel = document.createElement("label");
+      newLabel.setAttribute("for", `${newQuoteCategory.value}`);
+      newLabel.textContent = `${newQuoteCategory.value}`;
+
+      // create line break
+      const lineBreak = document.createElement("br");
+
+      // append all to category picker
+      categoryPicker.appendChild(newRadio);
+      categoryPicker.appendChild(newLabel);
+      categoryPicker.appendChild(lineBreak);
     }
-    newQuoteCategory.value = "";
-    newQuotext.value = "";
   }
 
-  addQuoteButton.addEventListener("click", addNewQuote);
+  addQuoteButton.addEventListener("click", createAddQuoteForm);
 });
