@@ -49,7 +49,7 @@ window.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  function addNewQuote() {
+  function createAddQuoteForm() {
     if (newQuoteCategory.value && newQuotext.value) {
       let newQuote = {
         quoteText: `${newQuotext.value}`,
