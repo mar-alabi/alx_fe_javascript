@@ -7,6 +7,9 @@ window.addEventListener("DOMContentLoaded", function () {
   const addQuoteButton = document.getElementById("addQuote");
   const categoryPicker = document.getElementById("category-picker");
   const message = document.getElementById("message");
+  document
+    .getElementById("importFile")
+    .addEventListener("change", importFromJsonFile);
 
   // ===== Starting data =====
   let quotesArray = [
@@ -150,4 +153,27 @@ window.addEventListener("DOMContentLoaded", function () {
       categoryPicker.appendChild(lineBreak);
     });
   }
+  function importFromJsonFile(event) {
+    const fileReader = new FileReader();
+    fileReader.onload = function (event) {
+      const importedQuotes = JSON.parse(event.target.result);
+      quotesArray.push(...importedQuotes);
+      saveQuotes();
+      renderCategoryButtons();
+      alert("Quotes imported successfully!");
+    };
+    fileReader.readAsText(event.target.files[0]);
+  }
+  document
+    .getElementById("exportQuotes")
+    .addEventListener("click", function () {
+      const jsonData = JSON.stringify(quotesArray, null, 2);
+      const blob = new Blob([jsonData], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "quotes.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 });
