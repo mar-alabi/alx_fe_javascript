@@ -1,86 +1,153 @@
 window.addEventListener("DOMContentLoaded", function () {
+  // ===== Select all needed elements =====
   const quoteDisplay = document.getElementById("quoteDisplay");
   const newQuoteButton = document.getElementById("newQuote");
   const newQuotext = document.getElementById("newQuoteText");
   const newQuoteCategory = document.getElementById("newQuoteCategory");
   const addQuoteButton = document.getElementById("addQuote");
   const categoryPicker = document.getElementById("category-picker");
+  const message = document.getElementById("message");
 
+  // ===== Starting data =====
   let quotesArray = [
-    {
-      quoteText: "Patience is beautiful",
-      category: "faith",
-    },
-    {
-      quoteText: "With hardship comes ease",
-      category: "faith",
-    },
-    {
-      quoteText: "Work hard, stay humble",
-      category: "motivation",
-    },
-    {
-      quoteText: "Never give up",
-      category: "motivation",
-    },
+    { quoteText: "Patience is beautiful", category: "faith" },
+    { quoteText: "With hardship comes ease", category: "faith" },
+    { quoteText: "Work hard, stay humble", category: "motivation" },
+    { quoteText: "Never give up", category: "motivation" },
   ];
+
   let categoriesArray = ["faith", "motivation", "love"];
+
+  loadQuotes();
+  loadCategories();
+  renderCategoryButtons();
+
+  // ===== Function to show a random quote =====
   function showRandomQuote(category) {
+    // load the quotes here
     const filteredArray = quotesArray.filter(
       (quote) => quote.category === category
     );
 
-    let quoteIndex = Math.floor(Math.random() * filteredArray.length);
     if (filteredArray.length === 0) {
       quoteDisplay.textContent = "No quotes found for this category.";
       return;
-    } else {
-      quoteDisplay.innerHTML = `
-  <p>${filteredArray[quoteIndex].quoteText}</p>
-  `;
     }
+
+    let randomIndex = Math.floor(Math.random() * filteredArray.length);
+    quoteDisplay.innerHTML = `<p>${filteredArray[randomIndex].quoteText}</p>`;
   }
+
+  // ===== When the user clicks “Show New Quote” =====
   newQuoteButton.addEventListener("click", function () {
-    let choice = document.querySelector("input[name='category']:checked");
-    if (choice) {
-      showRandomQuote(choice.value);
+    const selectedCategory = document.querySelector(
+      "input[name='category']:checked"
+    );
+
+    if (selectedCategory) {
+      showRandomQuote(selectedCategory.value);
     } else {
-      console.log("Please select a category first!");
+      quoteDisplay.textContent = "Please select a category first!";
     }
   });
 
+  // ===== Function to add a new quote (and possibly a new category) =====
   function createAddQuoteForm() {
-    if (newQuoteCategory.value && newQuotext.value) {
-      let newQuote = {
-        quoteText: `${newQuotext.value}`,
-        category: `${newQuoteCategory.value}`,
-      };
-      quotesArray.push(newQuote);
-    }
-    if (!categoriesArray.includes(newQuoteCategory.value)) {
-      categoriesArray.push(`${newQuoteCategory.value}`);
+    const textValue = newQuotext.value.trim();
+    const categoryValue = newQuoteCategory.value.trim().toLowerCase();
 
-      // create radio input
+    if (!textValue || !categoryValue) {
+      quoteDisplay.textContent = "Please fill in both fields.";
+      return;
+    }
+
+    // 1️⃣ Add the new quote to the array
+    const newQuote = { quoteText: textValue, category: categoryValue };
+    quotesArray.push(newQuote);
+    // store the new quote here
+    saveQuotes();
+    // 2️⃣ If this category doesn’t exist yet, create a new radio button dynamically
+    if (!categoriesArray.includes(categoryValue)) {
+      categoriesArray.push(categoryValue);
+
+      // Create <input type="radio">
       const newRadio = document.createElement("input");
       newRadio.type = "radio";
-      newRadio.id = `${newQuoteCategory.value}`;
+      newRadio.id = categoryValue;
       newRadio.name = "category";
-      newRadio.value = `${newQuoteCategory.value}`;
+      newRadio.value = categoryValue;
 
-      // create label
+      // Create <label>
       const newLabel = document.createElement("label");
-      newLabel.setAttribute("for", `${newQuoteCategory.value}`);
-      newLabel.textContent = `${newQuoteCategory.value}`;
+      newLabel.setAttribute("for", categoryValue);
+      newLabel.textContent = categoryValue;
 
-      // create line break
+      // Create line break
       const lineBreak = document.createElement("br");
 
-      // append all to category picker
+      // Add them all into the DOM
       categoryPicker.appendChild(newRadio);
       categoryPicker.appendChild(newLabel);
       categoryPicker.appendChild(lineBreak);
+
+      saveCategories();
+      renderCategoryButtons();
+
+      message.textContent = "New category and quote added!";
+    } else {
+      message.textContent = "New quote added to existing category!";
+    }
+
+    // 3️⃣ Clear input fields
+    newQuotext.value = "";
+    newQuoteCategory.value = "";
+  }
+
+  // ===== Attach event listener =====
+  addQuoteButton.addEventListener("click", createAddQuoteForm);
+
+  function saveQuotes() {
+    localStorage.setItem("quotes", JSON.stringify(quotesArray));
+  }
+  function loadQuotes() {
+    const storedQuotes = JSON.parse(localStorage.getItem("quotes"));
+    if (storedQuotes && Array.isArray(storedQuotes)) {
+      quotesArray = storedQuotes;
     }
   }
 
-  addQuoteButton.addEventListener("click", createAddQuoteForm);
+  function saveCategories() {
+    localStorage.setItem("categories", JSON.stringify(categoriesArray));
+  }
+  function loadCategories() {
+    const storedCategories = JSON.parse(localStorage.getItem("categories"));
+    if (storedCategories && Array.isArray(storedCategories)) {
+      categoriesArray = storedCategories;
+    }
+  }
+  function renderCategoryButtons() {
+    categoryPicker.innerHTML = "";
+    categoriesArray.forEach((category) => {
+      // create input, label, etc., just like in createAddQuoteForm
+      // Create <input type="radio">
+      const newRadio = document.createElement("input");
+      newRadio.type = "radio";
+      newRadio.id = category;
+      newRadio.name = "category";
+      newRadio.value = category;
+
+      // Create <label>
+      const newLabel = document.createElement("label");
+      newLabel.setAttribute("for", category);
+      newLabel.textContent = category;
+
+      // Create line break
+      const lineBreak = document.createElement("br");
+
+      // Add them all into the DOM
+      categoryPicker.appendChild(newRadio);
+      categoryPicker.appendChild(newLabel);
+      categoryPicker.appendChild(lineBreak);
+    });
+  }
 });
