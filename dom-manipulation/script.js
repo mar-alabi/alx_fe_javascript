@@ -1,6 +1,10 @@
 window.addEventListener("DOMContentLoaded", function () {
   const quoteDisplay = document.getElementById("quoteDisplay");
   const newQuoteButton = document.getElementById("newQuote");
+  const newQuotext = document.getElementById("newQuoteText");
+  const newQuoteCategory = document.getElementById("newQuoteCategory");
+  const addQuoteButton = document.getElementById("addQuote");
+  const categoryPicker = document.getElementById("category-picker");
 
   let quotesArray = [
     {
@@ -20,6 +24,7 @@ window.addEventListener("DOMContentLoaded", function () {
       category: "motivation",
     },
   ];
+  let categoriesArray = ["faith", "motivation", "love"];
   function showRandomQuote(category) {
     const filteredArray = quotesArray.filter(
       (quote) => quote.category === category
@@ -43,4 +48,25 @@ window.addEventListener("DOMContentLoaded", function () {
       console.log("Please select a category first!");
     }
   });
+
+  function addNewQuote() {
+    if (newQuoteCategory.value && newQuotext.value) {
+      let newQuote = {
+        quoteText: `${newQuotext.value}`,
+        category: `${newQuoteCategory.value}`,
+      };
+      quotesArray.push(newQuote);
+    }
+    if (!categoriesArray.includes(`${newQuoteCategory.value}`)) {
+      categoriesArray.push(`${newQuoteCategory.value}`);
+      categoryPicker.innerHTML += `
+    <input type="radio" id="${newQuoteCategory.value}" name="category" value="${newQuoteCategory.value}" />
+      <label for="${newQuoteCategory.value}">${newQuoteCategory.value}</label> <br />
+    `;
+    }
+    newQuoteCategory.value = "";
+    newQuotext.value = "";
+  }
+
+  addQuoteButton.addEventListener("click", addNewQuote);
 });
